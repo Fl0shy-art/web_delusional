@@ -7,28 +7,94 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <h1>OVERALL / LEADERBOARD</h1>
-        <p class="subtitle">Classement automatique • résultats de tous les jeux</p>
-        <input type="text" id="searchInput" placeholder="Rechercher un pseudo...">
+        <p class="subtitle">Classements automatiques • résultats de tous les jeux</p>
+        <input type="text" id="searchInput" placeholder="Rechercher un pseudo..." aria-label="Rechercher un pseudo">
 
-        <table id="leaderboard">
-            <thead>
-                <tr>
-                    <th>Rang</th>
-                    <th>Pseudo</th>
-                    <th>Points</th>
-                    <th>Wins</th>
-                    <th>Part points</th>
-                    <th>Part wins</th>
-                    <th>Score /100</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody">
-                <tr><td colspan="7">Chargement des données...</td></tr>
-            </tbody>
-        </table>
-    </div>
+        <section aria-labelledby="global-title">
+            <h2 id="global-title">Classements globaux</h2>
+            <div class="leaderboard-grid global-grid">
+                <article class="leaderboard-card">
+                    <h3>Overall</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
+                        </thead>
+                        <tbody id="overallBody">
+                            <tr><td colspan="5">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+
+                <article class="leaderboard-card">
+                    <h3>Wins</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Wins</th></tr>
+                        </thead>
+                        <tbody id="winsBody">
+                            <tr><td colspan="3">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+
+                <article class="leaderboard-card">
+                    <h3>Points</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th></tr>
+                        </thead>
+                        <tbody id="pointsBody">
+                            <tr><td colspan="3">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+            </div>
+        </section>
+
+        <section aria-labelledby="games-title">
+            <h2 id="games-title">Classements par jeu</h2>
+            <p id="dataHint" class="data-hint">Ajoute une colonne « Jeu » dans la feuille avec Valorant, Rocket League ou Fortnite. Les classements globaux incluent tous les joueurs ; les tableaux par jeu filtrent cette colonne.</p>
+            <div class="leaderboard-grid">
+                <article class="leaderboard-card">
+                    <h3>Valorant</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th></tr>
+                        </thead>
+                        <tbody id="valorantBody">
+                            <tr><td colspan="4">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+
+                <article class="leaderboard-card">
+                    <h3>Rocket League</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th></tr>
+                        </thead>
+                        <tbody id="rocketLeagueBody">
+                            <tr><td colspan="4">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+
+                <article class="leaderboard-card">
+                    <h3>Fortnite</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th></tr>
+                        </thead>
+                        <tbody id="fortniteBody">
+                            <tr><td colspan="4">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+            </div>
+        </section>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>
