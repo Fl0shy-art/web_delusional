@@ -78,15 +78,30 @@ function afficherTableau(body, colonnes, donnees, messageVide, afficherLigne) {
         return;
     }
 
+    const rangs = calculerRangs(donnees);
     donnees.forEach((ligne, index) => {
         const tr = document.createElement("tr");
-        afficherLigne(tr, ligne, index);
+        afficherLigne(tr, ligne, index, rangs[index]);
         body.appendChild(tr);
     });
 }
 
 function comparerPseudo(a, b) {
     return a.pseudo.localeCompare(b.pseudo, "fr");
+}
+
+function calculerRangs(donnees) {
+    const rangs = [];
+    donnees.forEach((ligne, index) => {
+        const precedente = donnees[index - 1];
+        const rang = precedente &&
+            precedente.points === ligne.points &&
+            precedente.wins === ligne.wins
+            ? rangs[index - 1]
+            : index + 1;
+        rangs.push(rang);
+    });
+    return rangs;
 }
 
 function actualiserAffichage() {
@@ -97,15 +112,15 @@ function actualiserAffichage() {
     if (erreurGlobale) {
         const message = `Erreur de chargement : ${erreurGlobale.message}`;
         afficherMessage(document.getElementById("overallBody"), 5, message);
-        afficherMessage(document.getElementById("winsBody"), 3, message);
-        afficherMessage(document.getElementById("pointsBody"), 3, message);
+        afficherMessage(document.getElementById("winsBody"), 4, message);
+        afficherMessage(document.getElementById("pointsBody"), 4, message);
     } else {
         afficherClassementsGlobaux(filtrees);
     }
 
     jeux.forEach(jeu => {
         if (jeu.erreur) {
-            afficherMessage(jeu.body, 4, `Erreur de chargement : ${jeu.erreur.message}`);
+            afficherMessage(jeu.body, 5, `Erreur de chargement : ${jeu.erreur.message}`);
             return;
         }
 
@@ -118,21 +133,21 @@ function actualiserAffichage() {
 
 function afficherClassementsGlobaux(donnees) {
     const overall = [...donnees].sort((a, b) =>
-        b.indexTri - a.indexTri ||
+        (a.rang || Number.MAX_SAFE_INTEGER) - (b.rang || Number.MAX_SAFE_INTEGER) ||
         b.score100 - a.score100 ||
         b.points - a.points ||
+        b.wins - a.wins ||
+        a.indexTri - b.indexTri ||
         comparerPseudo(a, b)
     );
     const parWins = [...donnees].sort((a, b) =>
         b.wins - a.wins ||
-        b.score100 - a.score100 ||
         b.points - a.points ||
         comparerPseudo(a, b)
     );
     const parPoints = [...donnees].sort((a, b) =>
         b.points - a.points ||
         b.wins - a.wins ||
-        b.score100 - a.score100 ||
         comparerPseudo(a, b)
     );
 
@@ -141,8 +156,8 @@ function afficherClassementsGlobaux(donnees) {
         5,
         overall,
         "Aucun joueur dans la feuille pour le moment.",
-        (tr, ligne, index) => {
-            creerCellule(tr, `#${index + 1}`);
+        (tr, ligne, index, rang) => {
+            creerCellule(tr, `#${rang}`);
             creerCellule(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.wins);
@@ -151,24 +166,26 @@ function afficherClassementsGlobaux(donnees) {
     );
     afficherTableau(
         document.getElementById("winsBody"),
-        3,
+        4,
         parWins,
         "Aucun joueur dans la feuille pour le moment.",
-        (tr, ligne, index) => {
-            creerCellule(tr, `#${index + 1}`);
+        (tr, ligne, index, rang) => {
+            creerCellule(tr, `#${rang}`);
             creerCellule(tr, ligne.pseudo);
             creerCellule(tr, ligne.wins);
+            creerCellule(tr, ligne.score100);
         }
     );
     afficherTableau(
         document.getElementById("pointsBody"),
-        3,
+        4,
         parPoints,
         "Aucun joueur dans la feuille pour le moment.",
-        (tr, ligne, index) => {
-            creerCellule(tr, `#${index + 1}`);
+        (tr, ligne, index, rang) => {
+            creerCellule(tr, `#${rang}`);
             creerCellule(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
+            creerCellule(tr, ligne.score100);
         }
     );
 
@@ -183,14 +200,15 @@ function afficherClassementJeu(body, donnees) {
 
     afficherTableau(
         body,
-        4,
+        5,
         joueurs,
         "Aucun joueur dans la feuille pour le moment.",
-        (tr, ligne, index) => {
-            creerCellule(tr, `#${index + 1}`);
+        (tr, ligne, index, rang) => {
+            creerCellule(tr, `#${rang}`);
             creerCellule(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.wins);
+            creerCellule(tr, ligne.score100);
         }
     );
 }
@@ -215,6 +233,7 @@ async function chargerDonnees(url) {
         .map(normaliserEntete);
     const indexColonne = (...noms) => entetes.findIndex(entete => noms.includes(entete));
     const colonnes = {
+        rang: indexColonne("rang"),
         pseudo: indexColonne("pseudo"),
         points: indexColonne("points", "totalpts"),
         wins: indexColonne("wins"),
@@ -230,6 +249,7 @@ async function chargerDonnees(url) {
         const cellules = decouperLigneCSV(ligne);
         const valeur = index => index >= 0 ? cellules[index] || "" : "";
         return {
+            rang: parseNombre(valeur(colonnes.rang)),
             pseudo: valeur(colonnes.pseudo).trim(),
             points: parseNombre(valeur(colonnes.points)),
             wins: parseNombre(valeur(colonnes.wins)),

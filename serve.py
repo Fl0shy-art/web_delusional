@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+
+import errno
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,8 +14,14 @@ PROJECT_DIR = Path(__file__).resolve().parent
 
 def main():
     handler = partial(SimpleHTTPRequestHandler, directory=str(PROJECT_DIR))
-    server = ThreadingHTTPServer((HOST, PORT), handler)
-    url = f"http://{HOST}:{PORT}/"
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), handler)
+    except OSError as erreur:
+        if erreur.errno != errno.EADDRINUSE:
+            raise
+        server = ThreadingHTTPServer((HOST, 0), handler)
+
+    url = f"http://{HOST}:{server.server_address[1]}/"
 
     print(f"Serveur local démarré : {url}")
     print("Appuyez sur Ctrl+C pour arrêter le serveur.")
