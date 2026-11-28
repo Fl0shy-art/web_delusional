@@ -2,15 +2,14 @@ const URL_CSV_GOOGLE_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1v
 const INTERVALLE_MISE_A_JOUR = 60_000;
 
 const searchInput = document.getElementById("searchInput");
-const dataHint = document.getElementById("dataHint");
 const jeux = [
-    { nom: "valorant", body: document.getElementById("valorantBody") },
-    { nom: "rocketleague", body: document.getElementById("rocketLeagueBody") },
-    { nom: "fortnite", body: document.getElementById("fortniteBody") }
+    { body: document.getElementById("valorantBody"), gid: "1869717997", donnees: [], erreur: null },
+    { body: document.getElementById("rocketLeagueBody"), gid: "896340559", donnees: [], erreur: null },
+    { body: document.getElementById("fortniteBody"), gid: "1739693508", donnees: [], erreur: null }
 ];
 
 let toutesLesDonnees = [];
-let possedeColonneJeu = false;
+let erreurGlobale = null;
 let chargementEnCours = false;
 
 function decouperLigneCSV(ligne) {
@@ -43,10 +42,6 @@ function normaliserEntete(valeur) {
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]/g, "");
-}
-
-function normaliserJeu(valeur) {
-    return normaliserEntete(valeur);
 }
 
 function parseNombre(valeur) {
@@ -99,10 +94,29 @@ function actualiserAffichage() {
     const filtrees = toutesLesDonnees.filter(ligne =>
         ligne.pseudo.toLocaleLowerCase("fr").includes(recherche)
     );
-    afficherClassements(filtrees);
+    if (erreurGlobale) {
+        const message = `Erreur de chargement : ${erreurGlobale.message}`;
+        afficherMessage(document.getElementById("overallBody"), 5, message);
+        afficherMessage(document.getElementById("winsBody"), 3, message);
+        afficherMessage(document.getElementById("pointsBody"), 3, message);
+    } else {
+        afficherClassementsGlobaux(filtrees);
+    }
+
+    jeux.forEach(jeu => {
+        if (jeu.erreur) {
+            afficherMessage(jeu.body, 4, `Erreur de chargement : ${jeu.erreur.message}`);
+            return;
+        }
+
+        const joueurs = jeu.donnees.filter(ligne =>
+            ligne.pseudo.toLocaleLowerCase("fr").includes(recherche)
+        );
+        afficherClassementJeu(jeu.body, joueurs);
+    });
 }
 
-function afficherClassements(donnees) {
+function afficherClassementsGlobaux(donnees) {
     const overall = [...donnees].sort((a, b) =>
         b.indexTri - a.indexTri ||
         b.score100 - a.score100 ||
@@ -158,29 +172,71 @@ function afficherClassements(donnees) {
         }
     );
 
-    jeux.forEach(({ nom, body }) => {
-        const joueurs = possedeColonneJeu
-            ? donnees
-                .filter(ligne => normaliserJeu(ligne.jeu) === nom)
-                .sort((a, b) =>
-                    b.points - a.points ||
-                    b.wins - a.wins ||
-                    comparerPseudo(a, b)
-                )
-            : [];
-        const messageVide = possedeColonneJeu
-            ? "Aucun joueur enregistré pour ce jeu."
-            : "Ajoute une colonne « Jeu » dans la feuille pour alimenter ce tableau.";
+}
 
-        afficherTableau(body, 4, joueurs, messageVide, (tr, ligne, index) => {
+function afficherClassementJeu(body, donnees) {
+    const joueurs = [...donnees].sort((a, b) =>
+        b.points - a.points ||
+        b.wins - a.wins ||
+        comparerPseudo(a, b)
+    );
+
+    afficherTableau(
+        body,
+        4,
+        joueurs,
+        "Aucun joueur dans la feuille pour le moment.",
+        (tr, ligne, index) => {
             creerCellule(tr, `#${index + 1}`);
             creerCellule(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.wins);
-        });
-    });
+        }
+    );
+}
 
-    dataHint.hidden = possedeColonneJeu;
+async function chargerDonnees(url) {
+    const reponse = await fetch(url, { cache: "no-store" });
+    if (!reponse.ok) {
+        throw new Error(`HTTP ${reponse.status}`);
+    }
+
+    const texteCSV = await reponse.text();
+    const toutesLignes = texteCSV.split(/\r?\n/).filter(ligne => ligne.trim() !== "");
+    const indexEntete = toutesLignes.findIndex(ligne =>
+        decouperLigneCSV(ligne.replace(/^\uFEFF/, ""))[0]?.toLowerCase() === "rang"
+    );
+
+    if (indexEntete < 0) {
+        throw new Error("En-têtes du classement introuvables dans la feuille");
+    }
+
+    const entetes = decouperLigneCSV(toutesLignes[indexEntete].replace(/^\uFEFF/, ""))
+        .map(normaliserEntete);
+    const indexColonne = (...noms) => entetes.findIndex(entete => noms.includes(entete));
+    const colonnes = {
+        pseudo: indexColonne("pseudo"),
+        points: indexColonne("points", "totalpts"),
+        wins: indexColonne("wins"),
+        score100: indexColonne("score100"),
+        indexTri: indexColonne("indexdetri")
+    };
+
+    if (colonnes.pseudo < 0 || colonnes.points < 0 || colonnes.wins < 0) {
+        throw new Error("Colonnes « Pseudo », « Points » ou « Wins » introuvables");
+    }
+
+    return toutesLignes.slice(indexEntete + 1).map(ligne => {
+        const cellules = decouperLigneCSV(ligne);
+        const valeur = index => index >= 0 ? cellules[index] || "" : "";
+        return {
+            pseudo: valeur(colonnes.pseudo).trim(),
+            points: parseNombre(valeur(colonnes.points)),
+            wins: parseNombre(valeur(colonnes.wins)),
+            score100: parseNombre(valeur(colonnes.score100)),
+            indexTri: parseNombre(valeur(colonnes.indexTri))
+        };
+    }).filter(ligne => ligne.pseudo !== "");
 }
 
 async function chargerLeaderboard() {
@@ -188,59 +244,32 @@ async function chargerLeaderboard() {
     chargementEnCours = true;
 
     try {
-        const reponse = await fetch(URL_CSV_GOOGLE_SHEETS, { cache: "no-store" });
-        if (!reponse.ok) {
-            throw new Error(`HTTP ${reponse.status}`);
+        const resultats = await Promise.allSettled([
+            chargerDonnees(URL_CSV_GOOGLE_SHEETS),
+            ...jeux.map(jeu => chargerDonnees(`${URL_CSV_GOOGLE_SHEETS}&gid=${jeu.gid}`))
+        ]);
+        const resultatGlobal = resultats[0];
+
+        if (resultatGlobal.status === "fulfilled") {
+            toutesLesDonnees = resultatGlobal.value;
+            erreurGlobale = null;
+        } else {
+            erreurGlobale = resultatGlobal.reason;
+            console.error("Erreur de chargement du classement global :", erreurGlobale);
         }
 
-        const texteCSV = await reponse.text();
-        const toutesLignes = texteCSV.split(/\r?\n/).filter(ligne => ligne.trim() !== "");
-        const indexEntete = toutesLignes.findIndex(ligne =>
-            decouperLigneCSV(ligne.replace(/^\uFEFF/, ""))[0]?.toLowerCase() === "rang"
-        );
-
-        if (indexEntete < 0) {
-            throw new Error("En-têtes du classement introuvables dans la feuille");
-        }
-
-        const entetes = decouperLigneCSV(toutesLignes[indexEntete].replace(/^\uFEFF/, ""))
-            .map(normaliserEntete);
-        const indexColonne = nom => entetes.indexOf(nom);
-        const colonnes = {
-            pseudo: indexColonne("pseudo"),
-            points: indexColonne("points"),
-            wins: indexColonne("wins"),
-            score100: indexColonne("score100"),
-            indexTri: indexColonne("indexdetri"),
-            jeu: entetes.findIndex(entete => entete === "jeu" || entete === "game")
-        };
-
-        if (colonnes.pseudo < 0) {
-            throw new Error("La colonne « Pseudo » est introuvable dans la feuille");
-        }
-
-        possedeColonneJeu = colonnes.jeu >= 0;
-        toutesLesDonnees = toutesLignes.slice(indexEntete + 1).map(ligne => {
-            const cellules = decouperLigneCSV(ligne);
-            const valeur = index => index >= 0 ? cellules[index] || "" : "";
-            return {
-                pseudo: valeur(colonnes.pseudo).trim(),
-                points: parseNombre(valeur(colonnes.points)),
-                wins: parseNombre(valeur(colonnes.wins)),
-                score100: parseNombre(valeur(colonnes.score100)),
-                indexTri: parseNombre(valeur(colonnes.indexTri)),
-                jeu: valeur(colonnes.jeu).trim()
-            };
-        }).filter(ligne => ligne.pseudo !== "");
+        jeux.forEach((jeu, index) => {
+            const resultat = resultats[index + 1];
+            if (resultat.status === "fulfilled") {
+                jeu.donnees = resultat.value;
+                jeu.erreur = null;
+            } else {
+                jeu.erreur = resultat.reason;
+                console.error("Erreur de chargement d'un classement par jeu :", jeu.erreur);
+            }
+        });
 
         actualiserAffichage();
-    } catch (erreur) {
-        console.error("Erreur de chargement du leaderboard :", erreur);
-        const message = `Erreur de chargement : ${erreur.message}`;
-        afficherMessage(document.getElementById("overallBody"), 5, message);
-        afficherMessage(document.getElementById("winsBody"), 3, message);
-        afficherMessage(document.getElementById("pointsBody"), 3, message);
-        jeux.forEach(({ body }) => afficherMessage(body, 4, message));
     } finally {
         chargementEnCours = false;
     }
