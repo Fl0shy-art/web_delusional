@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overall Leaderboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>OVERALL / LEADERBOARD</h1>
+        <p class="subtitle">Classement automatique • résultats de tous les jeux</p>
+        <input type="text" id="searchInput" placeholder="Rechercher un pseudo...">
+
+        <table id="leaderboard">
+            <thead>
+                <tr>
+                    <th>Rang</th>
+                    <th>Pseudo</th>
+                    <th>Points</th>
+                    <th>Wins</th>
+                    <th>Part points</th>
+                    <th>Part wins</th>
+                    <th>Score /100</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="7">Chargement des données...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
