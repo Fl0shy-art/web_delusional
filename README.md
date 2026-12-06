@@ -29,8 +29,8 @@ py serve.py
 
 Si la commande `py` n'est pas disponible, essaie `python serve.py`.
 
-Le navigateur ouvre automatiquement le site à `http://127.0.0.1:8000/`.
-Si ce port est déjà utilisé, le serveur en choisit un autre et affiche l'adresse
-à utiliser dans le terminal.
+Le navigateur ouvre automatiquement le site à l'adresse affichée dans le terminal.
+Le serveur utilise le port `8000` s'il est libre ; sinon, il en choisit un autre.
+Utilise toujours l'adresse affichée, qui ouvre une version fraîche de la page.
 
 Pour arrêter le serveur, appuie sur `Ctrl+C` dans le terminal.
