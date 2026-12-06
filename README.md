@@ -3,6 +3,12 @@
 Le projet utilise un petit serveur local Python pour afficher `index.html`.
 Python 3 doit être installé.
 
+## Pages disponibles
+
+- `index.html` : accueil et navigation
+- `overall.html` : classements globaux
+- `valorant.html`, `rocketleague.html` et `fortnite.html` : classements individuels
+
 ## Linux
 
 Dans un terminal ouvert dans le dossier du projet, lance :

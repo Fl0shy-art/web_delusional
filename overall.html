@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Classement global</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="overall">
+    <main class="container">
+        <header>
+            <h1>CLASSEMENT GLOBAL</h1>
+            <p class="subtitle">Résultats généraux • actualisation automatique toutes les minutes</p>
+        </header>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="index.html">Accueil</a>
+            <a href="overall.html" aria-current="page">Classement global</a>
+            <a href="valorant.html">Valorant</a>
+            <a href="rocketleague.html">Rocket League</a>
+            <a href="fortnite.html">Fortnite</a>
+        </nav>
+
+        <label class="visually-hidden" for="searchInput">Rechercher un pseudo</label>
+        <input type="search" id="searchInput" placeholder="Rechercher un pseudo...">
+
+        <section aria-labelledby="overall-title">
+            <h2 id="overall-title">Classements globaux</h2>
+            <div class="leaderboard-grid global-grid">
+                <article class="leaderboard-card">
+                    <h3>Overall</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
+                        </thead>
+                        <tbody id="overallBody">
+                            <tr><td colspan="5">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+                <article class="leaderboard-card">
+                    <h3>Victoires</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Wins</th><th>Score /100</th></tr>
+                        </thead>
+                        <tbody id="winsBody">
+                            <tr><td colspan="4">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+                <article class="leaderboard-card">
+                    <h3>Points</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Score /100</th></tr>
+                        </thead>
+                        <tbody id="pointsBody">
+                            <tr><td colspan="4">Chargement des données...</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

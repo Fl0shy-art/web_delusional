@@ -3,98 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Overall Leaderboard</title>
+    <title>Classements des jeux</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
-        <h1>OVERALL / LEADERBOARD</h1>
-        <p class="subtitle">Classements automatiques • résultats de tous les jeux</p>
-        <input type="text" id="searchInput" placeholder="Rechercher un pseudo..." aria-label="Rechercher un pseudo">
+        <header>
+            <h1>CLASSEMENTS</h1>
+            <p class="subtitle">Choisissez un jeu ou consultez le classement global.</p>
+        </header>
 
-        <section aria-labelledby="global-title">
-            <h2 id="global-title">Classements globaux</h2>
-            <div class="leaderboard-grid global-grid">
-                <article class="leaderboard-card">
-                    <h3>Overall</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="overallBody">
-                            <tr><td colspan="5">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
-
-                <article class="leaderboard-card">
-                    <h3>Wins</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Wins</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="winsBody">
-                            <tr><td colspan="4">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
-
-                <article class="leaderboard-card">
-                    <h3>Points</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="pointsBody">
-                            <tr><td colspan="4">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
-            </div>
-        </section>
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="index.html" aria-current="page">Accueil</a>
+            <a href="overall.html">Classement global</a>
+            <a href="valorant.html">Valorant</a>
+            <a href="rocketleague.html">Rocket League</a>
+            <a href="fortnite.html">Fortnite</a>
+        </nav>
 
         <section aria-labelledby="games-title">
-            <h2 id="games-title">Classements par jeu</h2>
-            <p class="data-hint">Chaque tableau affiche le classement de son propre onglet Google Sheets.</p>
-            <div class="leaderboard-grid">
-                <article class="leaderboard-card">
+            <h2 id="games-title">Choisir un classement</h2>
+            <div class="game-grid">
+                <a class="game-link" href="overall.html">
+                    <h3>Classement global</h3>
+                    <p>Consultez les performances générales, les victoires et les points.</p>
+                </a>
+                <a class="game-link" href="valorant.html">
                     <h3>Valorant</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="valorantBody">
-                            <tr><td colspan="5">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
-
-                <article class="leaderboard-card">
+                    <p>Voir le classement des joueurs de Valorant.</p>
+                </a>
+                <a class="game-link" href="rocketleague.html">
                     <h3>Rocket League</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="rocketLeagueBody">
-                            <tr><td colspan="5">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
-
-                <article class="leaderboard-card">
+                    <p>Voir le classement des joueurs de Rocket League.</p>
+                </a>
+                <a class="game-link" href="fortnite.html">
                     <h3>Fortnite</h3>
-                    <table>
-                        <thead>
-                            <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
-                        </thead>
-                        <tbody id="fortniteBody">
-                            <tr><td colspan="5">Chargement des données...</td></tr>
-                        </tbody>
-                    </table>
-                </article>
+                    <p>Voir le classement des joueurs de Fortnite.</p>
+                </a>
             </div>
         </section>
     </main>
-    <script src="script.js"></script>
 </body>
 </html>

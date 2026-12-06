@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Classement Fortnite</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="fortnite">
+    <main class="container">
+        <header>
+            <h1>FORTNITE</h1>
+            <p class="subtitle">Classement des joueurs • actualisation automatique toutes les minutes</p>
+        </header>
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="index.html">Accueil</a>
+            <a href="overall.html">Classement global</a>
+            <a href="valorant.html">Valorant</a>
+            <a href="rocketleague.html">Rocket League</a>
+            <a href="fortnite.html" aria-current="page">Fortnite</a>
+        </nav>
+        <label class="visually-hidden" for="searchInput">Rechercher un pseudo</label>
+        <input type="search" id="searchInput" placeholder="Rechercher un pseudo...">
+        <section aria-labelledby="game-title">
+            <h2 id="game-title">Classement Fortnite</h2>
+            <div class="leaderboard-card">
+                <table>
+                    <thead>
+                        <tr><th>Rang</th><th>Pseudo</th><th>Points</th><th>Wins</th><th>Score /100</th></tr>
+                    </thead>
+                    <tbody id="fortniteBody">
+                        <tr><td colspan="5">Chargement des données...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

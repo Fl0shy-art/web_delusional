@@ -2,14 +2,18 @@ const URL_CSV_GOOGLE_SHEETS = "https://docs.google.com/spreadsheets/d/e/2PACX-1v
 const INTERVALLE_MISE_A_JOUR = 60_000;
 
 const searchInput = document.getElementById("searchInput");
-const jeux = [
-    { body: document.getElementById("valorantBody"), gid: "1869717997", donnees: [], erreur: null },
-    { body: document.getElementById("rocketLeagueBody"), gid: "896340559", donnees: [], erreur: null },
-    { body: document.getElementById("fortniteBody"), gid: "1739693508", donnees: [], erreur: null }
-];
+const pageActive = document.body.dataset.page;
+const configurationJeux = {
+    valorant: { body: document.getElementById("valorantBody"), gid: "1869717997" },
+    rocketleague: { body: document.getElementById("rocketLeagueBody"), gid: "896340559" },
+    fortnite: { body: document.getElementById("fortniteBody"), gid: "1739693508" }
+};
+const jeuActif = configurationJeux[pageActive];
 
 let toutesLesDonnees = [];
 let erreurGlobale = null;
+let donneesJeu = [];
+let erreurJeu = null;
 let chargementEnCours = false;
 
 function decouperLigneCSV(ligne) {
@@ -106,29 +110,31 @@ function calculerRangs(donnees) {
 
 function actualiserAffichage() {
     const recherche = searchInput.value.trim().toLocaleLowerCase("fr");
-    const filtrees = toutesLesDonnees.filter(ligne =>
+    const filtrees = (pageActive === "overall" ? toutesLesDonnees : donneesJeu).filter(ligne =>
         ligne.pseudo.toLocaleLowerCase("fr").includes(recherche)
     );
-    if (erreurGlobale) {
-        const message = `Erreur de chargement : ${erreurGlobale.message}`;
-        afficherMessage(document.getElementById("overallBody"), 5, message);
-        afficherMessage(document.getElementById("winsBody"), 4, message);
-        afficherMessage(document.getElementById("pointsBody"), 4, message);
-    } else {
-        afficherClassementsGlobaux(filtrees);
-    }
 
-    jeux.forEach(jeu => {
-        if (jeu.erreur) {
-            afficherMessage(jeu.body, 5, `Erreur de chargement : ${jeu.erreur.message}`);
+    if (pageActive === "overall") {
+        if (erreurGlobale) {
+            const message = `Erreur de chargement : ${erreurGlobale.message}`;
+            afficherMessage(document.getElementById("overallBody"), 5, message);
+            afficherMessage(document.getElementById("winsBody"), 4, message);
+            afficherMessage(document.getElementById("pointsBody"), 4, message);
             return;
         }
 
-        const joueurs = jeu.donnees.filter(ligne =>
-            ligne.pseudo.toLocaleLowerCase("fr").includes(recherche)
-        );
-        afficherClassementJeu(jeu.body, joueurs);
-    });
+        afficherClassementsGlobaux(filtrees);
+    } else {
+        if (!jeuActif) {
+            console.error(`Configuration de classement introuvable pour la page « ${pageActive} ».`);
+            return;
+        }
+        if (erreurJeu) {
+            afficherMessage(jeuActif.body, 5, `Erreur de chargement : ${erreurJeu.message}`);
+            return;
+        }
+        afficherClassementJeu(jeuActif.body, filtrees);
+    }
 }
 
 function afficherClassementsGlobaux(donnees) {
@@ -264,30 +270,27 @@ async function chargerLeaderboard() {
     chargementEnCours = true;
 
     try {
-        const resultats = await Promise.allSettled([
-            chargerDonnees(URL_CSV_GOOGLE_SHEETS),
-            ...jeux.map(jeu => chargerDonnees(`${URL_CSV_GOOGLE_SHEETS}&gid=${jeu.gid}`))
-        ]);
-        const resultatGlobal = resultats[0];
-
-        if (resultatGlobal.status === "fulfilled") {
-            toutesLesDonnees = resultatGlobal.value;
-            erreurGlobale = null;
-        } else {
-            erreurGlobale = resultatGlobal.reason;
-            console.error("Erreur de chargement du classement global :", erreurGlobale);
-        }
-
-        jeux.forEach((jeu, index) => {
-            const resultat = resultats[index + 1];
-            if (resultat.status === "fulfilled") {
-                jeu.donnees = resultat.value;
-                jeu.erreur = null;
-            } else {
-                jeu.erreur = resultat.reason;
-                console.error("Erreur de chargement d'un classement par jeu :", jeu.erreur);
+        if (pageActive === "overall") {
+            try {
+                toutesLesDonnees = await chargerDonnees(URL_CSV_GOOGLE_SHEETS);
+                erreurGlobale = null;
+            } catch (erreur) {
+                erreurGlobale = erreur;
+                console.error("Erreur de chargement du classement global :", erreurGlobale);
             }
-        });
+        } else {
+            if (!jeuActif) {
+                console.error(`Configuration de classement introuvable pour la page « ${pageActive} ».`);
+                return;
+            }
+            try {
+                donneesJeu = await chargerDonnees(`${URL_CSV_GOOGLE_SHEETS}&gid=${jeuActif.gid}`);
+                erreurJeu = null;
+            } catch (erreur) {
+                erreurJeu = erreur;
+                console.error("Erreur de chargement du classement par jeu :", erreurJeu);
+            }
+        }
 
         actualiserAffichage();
     } finally {
