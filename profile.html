@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profil joueur</title>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body data-page="profile">
+    <main class="container">
+        <header>
+            <h1>PROFIL JOUEUR</h1>
+            <p class="subtitle">Pseudo et jeux auxquels ce joueur a participé.</p>
+        </header>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="index.html">Accueil</a>
+            <a href="overall.html">Classement global</a>
+            <a href="valorant.html">Valorant</a>
+            <a href="rocketleague.html">Rocket League</a>
+            <a href="fortnite.html">Fortnite</a>
+        </nav>
+
+        <section aria-labelledby="profile-title">
+            <h2 id="profile-title">Joueur</h2>
+            <p id="profilePseudo" class="profile-name">Chargement du profil…</p>
+
+            <h2>Jeux</h2>
+            <p id="profileStatus" role="status" aria-live="polite">Recherche des participations…</p>
+            <ul id="profileGames" class="profile-game-list"></ul>
+            <p id="profileError" class="profile-error" role="alert" hidden></p>
+        </section>
+    </main>
+    <script src="script.js?v=3"></script>
+</body>
+</html>

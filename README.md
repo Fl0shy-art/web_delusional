@@ -8,6 +8,7 @@ Python 3 doit être installé.
 - `index.html` : accueil et navigation
 - `overall.html` : classements globaux
 - `valorant.html`, `rocketleague.html` et `fortnite.html` : classements individuels
+- Clique sur un pseudo d’un classement pour ouvrir son profil et voir ses jeux.
 
 ## Linux
 

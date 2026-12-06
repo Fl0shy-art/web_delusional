@@ -4,9 +4,9 @@ const INTERVALLE_MISE_A_JOUR = 60_000;
 const searchInput = document.getElementById("searchInput");
 const pageActive = document.body.dataset.page;
 const configurationJeux = {
-    valorant: { body: document.getElementById("valorantBody"), gid: "1869717997" },
-    rocketleague: { body: document.getElementById("rocketLeagueBody"), gid: "896340559" },
-    fortnite: { body: document.getElementById("fortniteBody"), gid: "1739693508" }
+    valorant: { body: document.getElementById("valorantBody"), gid: "1869717997", nom: "Valorant", page: "valorant.html" },
+    rocketleague: { body: document.getElementById("rocketLeagueBody"), gid: "896340559", nom: "Rocket League", page: "rocketleague.html" },
+    fortnite: { body: document.getElementById("fortniteBody"), gid: "1739693508", nom: "Fortnite", page: "fortnite.html" }
 };
 const jeuActif = configurationJeux[pageActive];
 
@@ -64,6 +64,16 @@ function creerCellule(tr, texte) {
     tr.appendChild(td);
 }
 
+function creerLienProfil(tr, pseudo) {
+    const td = document.createElement("td");
+    const lien = document.createElement("a");
+    lien.className = "player-link";
+    lien.href = `profile.html?pseudo=${encodeURIComponent(pseudo)}`;
+    lien.textContent = pseudo;
+    td.appendChild(lien);
+    tr.appendChild(td);
+}
+
 function afficherMessage(body, colonnes, message) {
     body.replaceChildren();
     const tr = document.createElement("tr");
@@ -74,7 +84,7 @@ function afficherMessage(body, colonnes, message) {
     body.appendChild(tr);
 }
 
-function afficherTableau(body, colonnes, donnees, messageVide, afficherLigne) {
+function afficherTableau(body, colonnes, donnees, messageVide, afficherLigne, memeRang) {
     body.replaceChildren();
 
     if (donnees.length === 0) {
@@ -82,9 +92,18 @@ function afficherTableau(body, colonnes, donnees, messageVide, afficherLigne) {
         return;
     }
 
-    const rangs = calculerRangs(donnees);
+    const rangs = calculerRangs(donnees, memeRang);
+    const classesParRang = {
+        1: "rank-gold",
+        2: "rank-silver",
+        3: "rank-bronze"
+    };
     donnees.forEach((ligne, index) => {
         const tr = document.createElement("tr");
+        const classeRang = classesParRang[rangs[index]];
+        if (classeRang) {
+            tr.classList.add(classeRang);
+        }
         afficherLigne(tr, ligne, index, rangs[index]);
         body.appendChild(tr);
     });
@@ -94,15 +113,13 @@ function comparerPseudo(a, b) {
     return a.pseudo.localeCompare(b.pseudo, "fr");
 }
 
-function calculerRangs(donnees) {
+function calculerRangs(donnees, memeRang) {
     const rangs = [];
     donnees.forEach((ligne, index) => {
         const precedente = donnees[index - 1];
-        const rang = precedente &&
-            precedente.points === ligne.points &&
-            precedente.wins === ligne.wins
+        const rang = precedente && memeRang(precedente, ligne)
             ? rangs[index - 1]
-            : index + 1;
+            : (rangs[index - 1] || 0) + 1;
         rangs.push(rang);
     });
     return rangs;
@@ -164,11 +181,14 @@ function afficherClassementsGlobaux(donnees) {
         "Aucun joueur dans la feuille pour le moment.",
         (tr, ligne, index, rang) => {
             creerCellule(tr, `#${rang}`);
-            creerCellule(tr, ligne.pseudo);
+            creerLienProfil(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.wins);
             creerCellule(tr, ligne.score100);
-        }
+        },
+        (a, b) => a.rang > 0 && b.rang > 0
+            ? a.rang === b.rang
+            : a.points === b.points && a.wins === b.wins && a.score100 === b.score100
     );
     afficherTableau(
         document.getElementById("winsBody"),
@@ -177,10 +197,11 @@ function afficherClassementsGlobaux(donnees) {
         "Aucun joueur dans la feuille pour le moment.",
         (tr, ligne, index, rang) => {
             creerCellule(tr, `#${rang}`);
-            creerCellule(tr, ligne.pseudo);
+            creerLienProfil(tr, ligne.pseudo);
             creerCellule(tr, ligne.wins);
             creerCellule(tr, ligne.score100);
-        }
+        },
+        (a, b) => a.wins === b.wins
     );
     afficherTableau(
         document.getElementById("pointsBody"),
@@ -189,10 +210,11 @@ function afficherClassementsGlobaux(donnees) {
         "Aucun joueur dans la feuille pour le moment.",
         (tr, ligne, index, rang) => {
             creerCellule(tr, `#${rang}`);
-            creerCellule(tr, ligne.pseudo);
+            creerLienProfil(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.score100);
-        }
+        },
+        (a, b) => a.points === b.points
     );
 
 }
@@ -211,11 +233,12 @@ function afficherClassementJeu(body, donnees) {
         "Aucun joueur dans la feuille pour le moment.",
         (tr, ligne, index, rang) => {
             creerCellule(tr, `#${rang}`);
-            creerCellule(tr, ligne.pseudo);
+            creerLienProfil(tr, ligne.pseudo);
             creerCellule(tr, ligne.points);
             creerCellule(tr, ligne.wins);
             creerCellule(tr, ligne.score100);
-        }
+        },
+        (a, b) => a.points === b.points && a.wins === b.wins
     );
 }
 
@@ -298,9 +321,75 @@ async function chargerLeaderboard() {
     }
 }
 
-searchInput.addEventListener("input", () => {
-    actualiserAffichage();
-});
+async function chargerProfil() {
+    const pseudo = new URLSearchParams(window.location.search).get("pseudo")?.trim();
+    const pseudoElement = document.getElementById("profilePseudo");
+    const statusElement = document.getElementById("profileStatus");
+    const gamesList = document.getElementById("profileGames");
+    const errorElement = document.getElementById("profileError");
 
-chargerLeaderboard();
-window.setInterval(chargerLeaderboard, INTERVALLE_MISE_A_JOUR);
+    if (!pseudo) {
+        statusElement.textContent = "Aucun pseudo n’a été indiqué. Ouvre cette page depuis un classement.";
+        return;
+    }
+
+    document.title = `Profil de ${pseudo}`;
+    pseudoElement.textContent = pseudo;
+    statusElement.textContent = "Recherche des jeux auxquels ce joueur a participé…";
+
+    const jeux = Object.values(configurationJeux);
+    const resultats = await Promise.allSettled(
+        jeux.map(jeu => chargerDonnees(`${URL_CSV_GOOGLE_SHEETS}&gid=${jeu.gid}`))
+    );
+    const pseudoNormalise = pseudo.toLocaleLowerCase("fr");
+    const participations = [];
+    const erreurs = [];
+
+    resultats.forEach((resultat, index) => {
+        if (resultat.status === "rejected") {
+            erreurs.push(resultat.reason);
+            return;
+        }
+
+        const joueurTrouve = resultat.value.some(joueur =>
+            joueur.pseudo.toLocaleLowerCase("fr") === pseudoNormalise
+        );
+        if (joueurTrouve) {
+            participations.push(jeux[index]);
+        }
+    });
+
+    gamesList.replaceChildren();
+    participations.forEach(jeu => {
+        const item = document.createElement("li");
+        const lien = document.createElement("a");
+        lien.href = jeu.page;
+        lien.textContent = jeu.nom;
+        item.appendChild(lien);
+        gamesList.appendChild(item);
+    });
+
+    if (erreurs.length > 0) {
+        errorElement.hidden = false;
+        errorElement.textContent = `Certaines feuilles n’ont pas pu être vérifiées : ${erreurs.map(erreur => erreur.message).join("; ")}`;
+        console.error("Erreur de chargement des feuilles du profil :", erreurs);
+        statusElement.textContent = participations.length > 0
+            ? "Jeux trouvés dans les feuilles chargées :"
+            : "Impossible de vérifier les participations pour le moment.";
+    } else {
+        statusElement.textContent = participations.length > 0
+            ? "Jeux auxquels ce joueur a participé :"
+            : "Aucune participation trouvée pour ce pseudo.";
+    }
+}
+
+if (pageActive === "profile") {
+    chargerProfil();
+} else {
+    searchInput.addEventListener("input", () => {
+        actualiserAffichage();
+    });
+
+    chargerLeaderboard();
+    window.setInterval(chargerLeaderboard, INTERVALLE_MISE_A_JOUR);
+}

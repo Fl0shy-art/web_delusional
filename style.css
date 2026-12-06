@@ -16,7 +16,7 @@
 body {
     margin: 0;
     padding: 24px;
-    background: radial-gradient(ellipse at top, #192941 0, var(--background) 65%);
+    background: var(--background);
     color: var(--text);
     font-family: sans-serif;
 }
@@ -25,10 +25,6 @@ body {
     max-width: 1440px;
     margin: auto;
     padding: 24px;
-    background: var(--surface);
-    border: 1px solid #293a50;
-    border-radius: 12px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
 }
 
 h1 {
@@ -169,6 +165,59 @@ input::placeholder {
     color: #8d9eb2;
 }
 
+.player-link {
+    color: #b7d9ff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.player-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.profile-name {
+    margin: 0 0 28px;
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.profile-game-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-game-list a {
+    display: inline-flex;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-game-list a:hover {
+    border-color: #78a9d8;
+    background: #2b4664;
+}
+
+.profile-error {
+    margin-top: 20px;
+    padding: 12px 14px;
+    border: 1px solid #8e5555;
+    border-radius: 7px;
+    background: #392629;
+    color: #ffd5d5;
+}
+
 section + section {
     margin-top: 32px;
 }
@@ -229,17 +278,17 @@ th {
     color: #f4f8fc;
 }
 
-tbody tr:nth-child(1) {
+tbody tr.rank-gold {
     background-color: #443b25;
     font-weight: bold;
 }
 
-tbody tr:nth-child(2) {
+tbody tr.rank-silver {
     background-color: #26364a;
     font-weight: bold;
 }
 
-tbody tr:nth-child(3) {
+tbody tr.rank-bronze {
     background-color: #3d2e27;
     font-weight: bold;
 }
